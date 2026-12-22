@@ -149,6 +149,16 @@ class Catalog:
             raise CatalogError("no such table: %s" % table)
         return [r["name"] for r in self.rows("PRAGMA table_info(%s)" % table)]
 
+    def data_version(self) -> tuple:
+        """What changes when a database is loaded again under this connection.
+
+        The file can be reloaded while the server runs, and anything worked
+        out from it and kept has to be worked out again. SQLite counts the
+        commits other connections make, one count for each open database.
+        """
+        return tuple(self.rows("PRAGMA %s.data_version" % one)[0][0]
+                     for one in self.schemas)
+
     # -------------------------------------------------------------- lookup
     def _files(self) -> List[Dict[str, Any]]:
         """Every loaded file, forms and reports, each with its family."""

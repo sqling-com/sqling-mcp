@@ -63,10 +63,13 @@ def _files(cat: Catalog) -> List[Dict[str, Any]]:
 
 
 def graph(cat: Catalog) -> Dict[str, Any]:
-    """Every edge in the application, worked out once per catalog."""
+    """Every edge in the application, worked out once per load of the database."""
+    # Read before the map is built: a reload that lands meanwhile leaves the
+    # map marked with the older version, and the next call builds it again.
+    version = cat.data_version()
     cached = getattr(cat, "_navigation", None)
-    if cached is not None:
-        return cached
+    if cached is not None and cached[0] == version:
+        return cached[1]
     files = _files(cat)
     by_key: Dict[tuple, List[Dict[str, Any]]] = {}
     for f in files:
@@ -194,7 +197,7 @@ def graph(cat: Catalog) -> Dict[str, Any]:
             edges.append(edge)
 
     out = {"files": files, "edges": edges}
-    cat._navigation = out
+    cat._navigation = (version, out)
     return out
 
 

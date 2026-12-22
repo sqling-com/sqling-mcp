@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- A database reloaded while the server is running is noticed: `calls`,
+  `called_by`, `reachable`, `never_called` and the summaries in `describe_form`
+  and `describe_report` kept answering from the calls of the earlier load until
+  the server was restarted.
+
 ## 0.2.0 (2026-11-17)
 
 First public release: Forms, Reports and navigation.
